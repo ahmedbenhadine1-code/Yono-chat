@@ -1,0 +1,9 @@
+{
+  "name": "Remix: Yono Chat \u0026 Perfume Store",
+  "description": "A premium social entertainment app featuring audio rooms, live streaming, in-app games, and a real-world perfume reward system.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ]
+}

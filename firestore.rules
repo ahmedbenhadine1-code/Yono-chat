@@ -1,0 +1,130 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Fields: uid (string), displayName (string), email (string), photoURL (string), balance (int), level (int), role (string), has3DName (bool), isOnline (bool), lastSeen (timestamp), createdAt (timestamp)
+    //
+    // Collection: friend_requests
+    // Fields: fromId (string), fromName (string), fromPhoto (string), toId (string), status (string), createdAt (timestamp)
+    //
+    // Collection: users/{userId}/friends
+    // Fields: friendId (string), friendName (string), friendPhoto (string), addedAt (timestamp)
+    //
+    // Collection: transactions
+    // Fields: userId (string), type (string), amount (int), title (string), timestamp (timestamp)
+    //
+    // Collection: orders
+    // Fields: userId (string), perfumeId (string), perfumeName (string), pointsSpent (int), shippingInfo (map), status (string), createdAt (timestamp)
+    //
+    // Collection: xara3d_requests
+    // Fields: userId (string), requestedName (string), templateId (string), status (string), createdAt (timestamp)
+    //
+    // Collection: support_tickets
+    // Fields: userId (string), userName (string), userEmail (string), subject (string), message (string), status (string), createdAt (timestamp)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+         (request.auth.token.email == "ahmedbenhadine1@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidUser(data) {
+      return data.uid is string &&
+             data.balance is int &&
+             data.balance >= 0 &&
+             data.role in ['user', 'admin', 'moderator'] &&
+             data.level is int &&
+             (!('isOnline' in data) || data.isOnline is bool);
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    function isValidVIPRequest(data) {
+      return data.userId == request.auth.uid &&
+             data.requestedName is string && data.requestedName.size() > 0 && data.requestedName.size() < 50 &&
+             data.vipTypeId is string && data.vipTypeId.size() < 50 &&
+             data.status == 'pending';
+    }
+
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isOwner(userId) && isValidUser(request.resource.data) && request.resource.data.role == 'user';
+      allow update: if isAdmin() || (isOwner(userId) && isValidUser(request.resource.data) && request.resource.data.role == resource.data.role);
+      
+      match /friends/{friendId} {
+        allow read: if isAuthenticated();
+        allow write: if isOwner(userId);
+      }
+    }
+
+    match /friend_requests/{requestId} {
+      allow read: if isAuthenticated() && (resource.data.fromId == request.auth.uid || resource.data.toId == request.auth.uid);
+      allow create: if isAuthenticated() && request.resource.data.fromId == request.auth.uid && request.resource.data.status == 'pending' && request.resource.data.fromName.size() < 100;
+      allow update: if isAuthenticated() && 
+        (
+          (resource.data.toId == request.auth.uid && request.resource.data.status in ['accepted', 'rejected']) ||
+          (resource.data.fromId == request.auth.uid && request.resource.data.status == 'pending')
+        );
+      allow delete: if isAuthenticated() && (resource.data.fromId == request.auth.uid || resource.data.toId == request.auth.uid);
+    }
+
+    match /transactions/{txId} {
+      allow read: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid && request.resource.data.title.size() < 200;
+    }
+
+    match /orders/{orderId} {
+      allow read: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid && request.resource.data.perfumeName.size() < 100;
+      allow update: if isAdmin();
+    }
+
+    match /xara3d_requests/{requestId} {
+      allow read: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid && request.resource.data.requestedName.size() < 50;
+      allow update: if isAdmin();
+    }
+
+    match /vip_name_requests/{requestId} {
+      allow read: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && isValidVIPRequest(request.resource.data);
+      allow update: if isAdmin();
+    }
+
+    match /rooms/{roomId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /support_tickets/{ticketId} {
+      allow read: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid && request.resource.data.status == 'open';
+      allow update: if isAdmin();
+    }
+  }
+}

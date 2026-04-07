@@ -1,0 +1,197 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Stores user information, balance, and level.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "balance": { "type": "integer", "description": "User's point balance" },
+        "level": { "type": "integer", "description": "User's experience level" },
+        "role": { "type": "string", "enum": ["user", "admin", "moderator"] },
+        "has3DName": { "type": "boolean" },
+        "isOnline": { "type": "boolean" },
+        "lastSeen": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "balance", "role"]
+    },
+    "FriendRequest": {
+      "title": "Friend Request",
+      "description": "Stores friend requests between users.",
+      "type": "object",
+      "properties": {
+        "fromId": { "type": "string" },
+        "fromName": { "type": "string" },
+        "fromPhoto": { "type": "string" },
+        "toId": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromId", "toId", "status", "createdAt"]
+    },
+    "Friend": {
+      "title": "Friend",
+      "description": "Stores friend relationships.",
+      "type": "object",
+      "properties": {
+        "friendId": { "type": "string" },
+        "friendName": { "type": "string" },
+        "friendPhoto": { "type": "string" },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["friendId", "addedAt"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Records of wallet activities.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": { "type": "string", "enum": ["recharge", "gift_sent", "gift_received", "reward", "purchase"] },
+        "amount": { "type": "integer" },
+        "title": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "amount", "timestamp"]
+    },
+    "Order": {
+      "title": "Perfume Order",
+      "description": "Orders for physical perfume rewards.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "perfumeId": { "type": "string" },
+        "perfumeName": { "type": "string" },
+        "pointsSpent": { "type": "integer" },
+        "shippingInfo": {
+          "type": "object",
+          "properties": {
+            "fullName": { "type": "string" },
+            "phone": { "type": "string" },
+            "address": { "type": "string" }
+          }
+        },
+        "status": { "type": "string", "enum": ["pending", "processing", "shipped", "delivered"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "perfumeId", "pointsSpent", "shippingInfo", "status", "createdAt"]
+    },
+    "Xara3DRequest": {
+      "title": "3D Name Request",
+      "description": "Requests for animated 3D names.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "requestedName": { "type": "string" },
+        "templateId": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "requestedName", "templateId", "status", "createdAt"]
+    },
+    "VIPNameRequest": {
+      "title": "VIP Name Request",
+      "description": "Requests for VIP name styles.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "requestedName": { "type": "string" },
+        "vipTypeId": { "type": "string" },
+        "vipTypeName": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "requestedName", "vipTypeId", "status", "createdAt"]
+    },
+    "Room": {
+      "title": "Audio Room",
+      "description": "Voice chat room metadata.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "type": { "type": "string", "enum": ["royal", "normal"] },
+        "country": { "type": "string" },
+        "flag": { "type": "string" },
+        "image": { "type": "string" },
+        "description": { "type": "string" },
+        "activeUsers": { "type": "integer" },
+        "listeners": { "type": "integer" },
+        "isPopular": { "type": "boolean" },
+        "moderators": { "type": "array", "items": { "type": "string" } },
+        "limits": {
+          "type": "object",
+          "properties": {
+            "owner": { "type": "integer" },
+            "chatmaster": { "type": "integer" },
+            "superadmin": { "type": "integer" },
+            "coadmin": { "type": "integer" },
+            "admin": { "type": "integer" },
+            "opérateur": { "type": "integer" }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "ownerName", "type", "country", "flag", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "Support Ticket",
+      "description": "User support requests and inquiries.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "subject", "message", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profile documents"
+    },
+    "users/{userId}/friends/{friendId}": {
+      "schema": "Friend",
+      "description": "User's friends list"
+    },
+    "friend_requests/{requestId}": {
+      "schema": "FriendRequest",
+      "description": "Global friend requests"
+    },
+    "transactions/{transactionId}": {
+      "schema": "Transaction",
+      "description": "Global transaction logs"
+    },
+    "orders/{orderId}": {
+      "schema": "Order",
+      "description": "Perfume store orders"
+    },
+    "xara3d_requests/{requestId}": {
+      "schema": "Xara3DRequest",
+      "description": "3D name customization requests"
+    },
+    "vip_name_requests/{requestId}": {
+      "schema": "VIPNameRequest",
+      "description": "VIP name customization requests"
+    },
+    "rooms/{roomId}": {
+      "schema": "Room",
+      "description": "Global audio rooms"
+    },
+    "support_tickets/{ticketId}": {
+      "schema": "SupportTicket",
+      "description": "User support tickets"
+    }
+  }
+}
